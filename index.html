@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Hospital Queue Waiting Time Estimator</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="styles.css">
+</head>
+
+<body>
+    <header class="app-header">
+        <h1>CareSync Memorial Hospital</h1>
+        <p class="subtitle">Queue & Waiting Time Estimator</p>
+    </header>
+
+    <main class="app-content">
+        <!-- Landing Page View -->
+        <section id="landing-view" class="view active">
+            <div class="landing-cards">
+                <button class="role-card" onclick="app.navigateTo('admin')">
+                    <div class="card-icon">🏥</div>
+                    <h2>Admin Panel</h2>
+                    <p>Manage queues, add patients, and update status.</p>
+                </button>
+                <button class="role-card" onclick="app.navigateTo('patient')">
+                    <div class="card-icon">👥</div>
+                    <h2>Patient View</h2>
+                    <p>Check your queue status and estimated wait time.</p>
+                </button>
+            </div>
+        </section>
+
+        <!-- Admin Panel View -->
+        <section id="admin-view" class="view hidden">
+            <div class="view-header">
+                <h2>Admin Control Panel</h2>
+                <button class="btn-secondary" onclick="app.navigateTo('landing')">Back to Home</button>
+            </div>
+
+            <div class="admin-controls card">
+                <div class="form-group">
+                    <label for="admin-dept-select">Select Department</label>
+                    <select id="admin-dept-select" onchange="admin.changeDepartment()">
+                        <option value="general">General Medicine</option>
+                        <option value="op">Outpatient (OP)</option>
+                        <option value="pharmacy">Pharmacy</option>
+                        <option value="lab">Laboratory</option>
+                    </select>
+                </div>
+
+                <div class="form-group row-group">
+                    <div class="input-col">
+                        <label for="admin-service-time">Avg Service Time (mins)</label>
+                        <div class="input-with-button">
+                            <input type="number" id="admin-service-time" min="1" value="10">
+                            <button class="btn-primary btn-small" onclick="admin.updateServiceTime()">Update</button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="action-buttons">
+                    <button class="btn-primary" onclick="admin.addPatient()">Add New Patient Token</button>
+                    <button class="btn-warning" onclick="admin.resetQueue()">Reset Queue</button>
+                </div>
+            </div>
+
+            <div class="queue-status card">
+                <h3>Current Queue Status</h3>
+                <div class="status-summary">
+                    <div class="stat-box">
+                        <span class="stat-label">Now Serving</span>
+                        <span class="stat-value highlight" id="admin-now-serving">-</span>
+                    </div>
+                    <div class="stat-box">
+                        <span class="stat-label">Total Waiting</span>
+                        <span class="stat-value" id="admin-total-waiting">0</span>
+                    </div>
+                </div>
+
+                <div class="queue-list-container">
+                    <table class="queue-table">
+                        <thead>
+                            <tr>
+                                <th>Token</th>
+                                <th>Status</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="admin-queue-list">
+                            <!-- Populated by JS -->
+                            <tr>
+                                <td colspan="3" class="empty-state">No patients in queue</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <!-- Patient View -->
+        <section id="patient-view" class="view hidden">
+            <div class="view-header">
+                <h2>Patient Queue Status</h2>
+                <button class="btn-secondary" onclick="app.navigateTo('landing')">Back to Home</button>
+            </div>
+
+            <div class="patient-controls card">
+                <div class="form-group">
+                    <label for="patient-dept-select">Select Department</label>
+                    <select id="patient-dept-select" onchange="patient.changeDepartment()">
+                        <option value="general">General Medicine</option>
+                        <option value="op">Outpatient (OP)</option>
+                        <option value="pharmacy">Pharmacy</option>
+                        <option value="lab">Obstetrics and Gynecology</option>
+                        <option value="lab">Pediatrics</option>
+                        <option value="lab">Neurology</option>
+                        <option value="lab">Orthopedics</option>
+                        <option value="lab">Radiology</option>
+                        <option value="lab">Intensive Care Unit (ICU)</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="patient-token-input">Your Token Number (Optional)</label>
+                    <input type="number" id="patient-token-input" placeholder="e.g. 5"
+                        oninput="patient.updatePersonalizedInfo()">
+                </div>
+            </div>
+
+            <div class="patient-status-dashboard">
+                <div class="main-status-card card">
+                    <h3>Currently Serving</h3>
+                    <div class="now-serving-badge" id="patient-now-serving">-</div>
+                </div>
+
+                <div class="personalized-status-card card hidden" id="personalized-info-panel">
+                    <h3>Your Status</h3>
+                    <div class="status-grid">
+                        <div class="stat-box">
+                            <span class="stat-label">People Ahead</span>
+                            <span class="stat-value" id="patient-people-ahead">0</span>
+                        </div>
+                        <div class="stat-box">
+                            <span class="stat-label">Est. Wait Time</span>
+                            <span class="stat-value wait-time" id="patient-est-wait">0 min</span>
+                        </div>
+                    </div>
+                    <div class="token-status-message" id="patient-status-msg">
+                        Please wait for your turn.
+                    </div>
+                </div>
+            </div>
+
+            <div class="queue-list-container card">
+                <h3>Live Queue</h3>
+                <div class="queue-grid" id="patient-queue-grid">
+                    <!-- Populated by JS -->
+                    <div class="empty-state">No patients in queue</div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- Application Scripts -->
+    <script src="app.js"></script>
+    <script src="admin.js"></script>
+    <script src="patient.js"></script>
+
+    <!-- Initialization -->
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            app.init();
+        });
+    </script>
+</body>
+
+</html>
